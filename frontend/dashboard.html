@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>OJS Security Dashboard</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #0f172a;
+    color: #fff;
+    margin: 0;
+}
+
+.container { padding: 20px; }
+
+.header {
+    font-size: 26px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.metric { font-size: 28px; font-weight: bold; }
+
+.low { color: #22c55e; }
+.medium { color: #facc15; }
+.high { color: #f97316; }
+.critical { color: #ef4444; }
+
+.safe { color: #22c55e; }
+.warning { color: #facc15; }
+.danger { color: #ef4444; }
+
+button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #3b82f6;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover { background: #2563eb; }
+
+input {
+    padding: 10px;
+    width: 300px;
+    border-radius: 8px;
+    border: none;
+    margin-right: 10px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 10px;
+    border-bottom: 1px solid #334155;
+}
+
+.loading {
+    color: #38bdf8;
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    50% { opacity: 0.4; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">🔐 OJS Security Dashboard</div>
+
+<div class="card">
+    <input id="url" placeholder="https://target-ojs.com">
+    <button onclick="startScan()">Start Scan</button>
+</div>
+
+<div class="grid">
+    <div class="card">
+        <div>Total Vulnerabilities</div>
+        <div id="total" class="metric">0</div>
+    </div>
+    <div class="card">
+        <div>Security Score</div>
+        <div id="score" class="metric">-</div>
+    </div>
+    <div class="card">
+        <div>Status</div>
+        <div id="status" class="metric safe">Safe</div>
+    </div>
+</div>
+
+<div class="card">
+    <h3>Vulnerability Details</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>Level</th>
+                <th>Score</th>
+                <th>OWASP</th>
+                <th>Recommendation</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+</div>
+
+</div>
+
+<script>
+function isValidURL(url) {
+    try { new URL(url); return true; }
+    catch { return false; }
+}
+
+async function startScan() {
+    let url = document.getElementById("url").value;
+
+    if (!url || !isValidURL(url)) {
+        alert("URL tidak valid!");
+        return;
+    }
+
+    document.getElementById("status").innerText = "Scanning...";
+    document.getElementById("status").className = "metric loading";
+
+    try {
+        let res = await fetch(`http://127.0.0.1:8000/scan/?url=${encodeURIComponent(url)}`, {
+            method: "POST"
+        });
+
+        let data = await res.json();
+        let scannerStatus = data.scanner_status || {};
+        let scannerErrors = Object.values(scannerStatus)
+            .filter(scanner => scanner && scanner.ok === false && scanner.error)
+            .map(scanner => scanner.error);
+
+        document.getElementById("total").innerText = data.total_vulnerabilities;
+
+        let score = 100 - (data.total_vulnerabilities * 15);
+        if(score < 0) score = 0;
+        document.getElementById("score").innerText = score;
+
+        let hasCritical = data.vulnerabilities.some(v => v.level === "Critical");
+
+        let status = "Safe";
+        let statusClass = "safe";
+
+        if(hasCritical) {
+            status = "Critical";
+            statusClass = "danger";
+        } else if(scannerErrors.length > 0 && data.total_vulnerabilities === 0) {
+            status = "Scan Error";
+            statusClass = "danger";
+        } else if(score < 80) {
+            status = "Warning";
+            statusClass = "warning";
+        }
+
+        let statusEl = document.getElementById("status");
+        statusEl.innerText = status;
+        statusEl.className = "metric " + statusClass;
+
+        let table = document.getElementById("tableBody");
+        table.innerHTML = "";
+
+        if(data.vulnerabilities.length === 0){
+            if(scannerErrors.length > 0) {
+                table.innerHTML = `<tr><td colspan="5">${scannerErrors.join("<br>")}</td></tr>`;
+                return;
+            }
+            table.innerHTML = `<tr><td colspan="5">No vulnerabilities found</td></tr>`;
+            return;
+        }
+
+        data.vulnerabilities.forEach(v => {
+            table.innerHTML += `
+            <tr>
+                <td>${v.type}</td>
+                <td class="${v.level.toLowerCase()}">${v.level}</td>
+                <td>${v.score}</td>
+                <td>${v.owasp}</td>
+                <td>${v.recommendation}</td>
+            </tr>`;
+        });
+
+    } catch (err) {
+        console.error(err);
+        alert("Backend error!");
+    }
+}
+</script>
+
+</body>
+</html>

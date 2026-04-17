@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<body>
+<h2>Scan OJS</h2>
+<input id="url" placeholder="target url">
+<button onclick="scan()">Scan</button>
+<button onclick="history()">View History</button>
+<button onclick="logout()">Logout</button>
+
+<pre id="result"></pre>
+
+<script>
+function scan(){
+    fetch("http://127.0.0.1:8000/scan/?url=" + url.value, {
+        method: "POST"
+    })
+    .then(r => r.json())
+    .then(d => result.innerText = JSON.stringify(d, null, 2));
+}
+
+function history(){
+    fetch("http://127.0.0.1:8000/scan/history")
+    .then(r => r.json())
+    .then(d => result.innerText = JSON.stringify(d, null, 2));
+}
+</script>
+</body>
+</html>
