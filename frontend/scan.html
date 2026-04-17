@@ -3,6 +3,8 @@
 <body>
 <h2>Scan OJS</h2>
 <input id="url" placeholder="target url">
+<input id="username" placeholder="OJS username (optional)">
+<input id="password" type="password" placeholder="OJS password (optional)">
 <button onclick="scan()">Scan</button>
 <button onclick="history()">View History</button>
 <button onclick="logout()">Logout</button>
@@ -11,8 +13,16 @@
 
 <script>
 function scan(){
-    fetch("http://127.0.0.1:8000/scan/?url=" + url.value, {
-        method: "POST"
+    fetch("http://127.0.0.1:8000/scan/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            url: url.value,
+            username: username.value,
+            password: password.value
+        })
     })
     .then(r => r.json())
     .then(d => result.innerText = JSON.stringify(d, null, 2));

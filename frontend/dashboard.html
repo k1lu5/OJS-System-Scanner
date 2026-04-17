@@ -93,6 +93,8 @@ th, td {
 
 <div class="card">
     <input id="url" placeholder="https://target-ojs.com">
+    <input id="username" placeholder="OJS username (optional)">
+    <input id="password" type="password" placeholder="OJS password (optional)">
     <button onclick="startScan()">Start Scan</button>
 </div>
 
@@ -137,6 +139,8 @@ function isValidURL(url) {
 
 async function startScan() {
     let url = document.getElementById("url").value;
+    let username = document.getElementById("username").value;
+    let password = document.getElementById("password").value;
 
     if (!url || !isValidURL(url)) {
         alert("URL tidak valid!");
@@ -147,15 +151,32 @@ async function startScan() {
     document.getElementById("status").className = "metric loading";
 
     try {
-        let res = await fetch(`http://127.0.0.1:8000/scan/?url=${encodeURIComponent(url)}`, {
-            method: "POST"
+        let res = await fetch("http://127.0.0.1:8000/scan/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ url, username, password })
         });
 
         let data = await res.json();
         let scannerStatus = data.scanner_status || {};
         let scannerErrors = Object.values(scannerStatus)
-            .filter(scanner => scanner && scanner.ok === false && scanner.error)
+            .filter(scanner => scanner && scanner.ok === false && !scanner.optional && scanner.error)
             .map(scanner => scanner.error);
+
+        if(data.target_valid === false) {
+            document.getElementById("total").innerText = "-";
+            document.getElementById("score").innerText = "-";
+
+            let statusEl = document.getElementById("status");
+            statusEl.innerText = "Invalid Site";
+            statusEl.className = "metric danger";
+
+            let table = document.getElementById("tableBody");
+            table.innerHTML = `<tr><td colspan="5">${data.message || "Situs ini tidak ditemukan atau tidak dapat diakses."}</td></tr>`;
+            return;
+        }
 
         document.getElementById("total").innerText = data.total_vulnerabilities;
 
@@ -164,16 +185,20 @@ async function startScan() {
         document.getElementById("score").innerText = score;
 
         let hasCritical = data.vulnerabilities.some(v => v.level === "Critical");
+        let hasHigh = data.vulnerabilities.some(v => v.level === "High");
 
         let status = "Safe";
         let statusClass = "safe";
 
-        if(hasCritical) {
+        if(hasCritical || hasHigh) {
             status = "Critical";
             statusClass = "danger";
         } else if(scannerErrors.length > 0 && data.total_vulnerabilities === 0) {
             status = "Scan Error";
             statusClass = "danger";
+        } else if(data.total_vulnerabilities > 0) {
+            status = "Warning";
+            statusClass = "warning";
         } else if(score < 80) {
             status = "Warning";
             statusClass = "warning";
@@ -188,7 +213,8 @@ async function startScan() {
 
         if(data.vulnerabilities.length === 0){
             if(scannerErrors.length > 0) {
-                table.innerHTML = `<tr><td colspan="5">${scannerErrors.join("<br>")}</td></tr>`;
+                let message = data.message ? `${data.message}<br>` : "";
+                table.innerHTML = `<tr><td colspan="5">${message}${scannerErrors.join("<br>")}</td></tr>`;
                 return;
             }
             table.innerHTML = `<tr><td colspan="5">No vulnerabilities found</td></tr>`;
