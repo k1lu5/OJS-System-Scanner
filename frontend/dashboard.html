@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>OJS Security Dashboard</title>
+<title>PKP OJS Security Dashboard</title>
 
 <style>
 body {
@@ -56,12 +56,44 @@ button {
 
 button:hover { background: #2563eb; }
 
+button:disabled {
+    background: #475569;
+    cursor: not-allowed;
+}
+
 input {
     padding: 10px;
     width: 300px;
     border-radius: 8px;
     border: none;
-    margin-right: 10px;
+}
+
+.scan-form {
+    display: grid;
+    grid-template-columns: 160px minmax(260px, 1fr);
+    gap: 12px 16px;
+    align-items: center;
+}
+
+.scan-form label {
+    color: #cbd5e1;
+    font-weight: 600;
+}
+
+.scan-form input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.actions {
+    grid-column: 2;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.helper {
+    grid-column: 2;
 }
 
 table {
@@ -79,6 +111,15 @@ th, td {
     animation: blink 1s infinite;
 }
 
+.repo-status {
+    color: #cbd5e1;
+    line-height: 1.5;
+}
+
+.repo-status strong {
+    color: #fff;
+}
+
 @keyframes blink {
     50% { opacity: 0.4; }
 }
@@ -89,13 +130,23 @@ th, td {
 
 <div class="container">
 
-<div class="header">🔐 OJS Security Dashboard</div>
+<div class="header">PKP OJS Repository Security Dashboard</div>
 
 <div class="card">
-    <input id="url" placeholder="https://target-ojs.com">
-    <input id="username" placeholder="OJS username (optional)">
-    <input id="password" type="password" placeholder="OJS password (optional)">
-    <button onclick="startScan()">Start Scan</button>
+    <div class="scan-form">
+        <label for="url">External DAST URL</label>
+        <input id="url" placeholder="https://jurnal-ojs.kampus.ac.id">
+
+        <label for="internalPath">Internal SAST Path</label>
+        <input id="internalPath" placeholder="C:\xampp\htdocs\ojs">
+
+        <div class="actions">
+            <button onclick="startScan()">Start Scan</button>
+            <button id="reportButton" onclick="downloadReport()" disabled>Download PDF Report</button>
+        </div>
+
+        <div class="helper">Scanner ini khusus PKP OJS. Isi URL untuk DAST, path source PKP OJS untuk SAST, atau keduanya jika Anda punya izin audit.</div>
+    </div>
 </div>
 
 <div class="grid">
@@ -114,6 +165,16 @@ th, td {
 </div>
 
 <div class="card">
+    <h3>PKP OJS Target</h3>
+    <div id="repositoryStatus" class="repo-status">Belum ada scan.</div>
+</div>
+
+<div class="card">
+    <h3>Internal PKP OJS SAST</h3>
+    <div id="internalStatus" class="repo-status">Belum ada scan.</div>
+</div>
+
+<div class="card">
     <h3>Vulnerability Details</h3>
     <table>
         <thead>
@@ -121,6 +182,7 @@ th, td {
                 <th>Type</th>
                 <th>Level</th>
                 <th>Score</th>
+                <th>Source</th>
                 <th>OWASP</th>
                 <th>Recommendation</th>
             </tr>
@@ -132,23 +194,54 @@ th, td {
 </div>
 
 <script>
+let currentReportId = null;
+
 function isValidURL(url) {
     try { new URL(url); return true; }
     catch { return false; }
 }
 
+function escapeHTML(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+function resetScanView() {
+    currentReportId = null;
+    document.getElementById("reportButton").disabled = true;
+    document.getElementById("total").innerText = "0";
+    document.getElementById("score").innerText = "-";
+
+    let statusEl = document.getElementById("status");
+    statusEl.innerText = "Scanning...";
+    statusEl.className = "metric loading";
+
+    document.getElementById("repositoryStatus").innerText = "Memeriksa repository PKP OJS...";
+    document.getElementById("internalStatus").innerText = "Menyiapkan internal PKP OJS SAST...";
+
+    let table = document.getElementById("tableBody");
+    table.innerHTML = `<tr><td colspan="6" class="loading">Menjalankan scan baru...</td></tr>`;
+}
+
 async function startScan() {
     let url = document.getElementById("url").value;
-    let username = document.getElementById("username").value;
-    let password = document.getElementById("password").value;
+    let internalPath = document.getElementById("internalPath").value;
 
-    if (!url || !isValidURL(url)) {
+    if (!url && !internalPath) {
+        alert("Isi URL PKP OJS external atau path source PKP OJS internal terlebih dahulu!");
+        return;
+    }
+
+    if (url && !isValidURL(url)) {
         alert("URL tidak valid!");
         return;
     }
 
-    document.getElementById("status").innerText = "Scanning...";
-    document.getElementById("status").className = "metric loading";
+    resetScanView();
 
     try {
         let res = await fetch("http://127.0.0.1:8000/scan/", {
@@ -156,14 +249,21 @@ async function startScan() {
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({ url, username, password })
+            body: JSON.stringify({ url, internal_path: internalPath })
         });
 
         let data = await res.json();
         let scannerStatus = data.scanner_status || {};
+        let repositoryStatus = data.repository_status || scannerStatus.repository || {};
+        let internalStatus = data.internal_scan || scannerStatus.internal_sast || {};
+        currentReportId = data.history_id || null;
+        document.getElementById("reportButton").disabled = !currentReportId;
         let scannerErrors = Object.values(scannerStatus)
             .filter(scanner => scanner && scanner.ok === false && !scanner.optional && scanner.error)
             .map(scanner => scanner.error);
+
+        renderRepositoryStatus(repositoryStatus);
+        renderInternalStatus(internalStatus);
 
         if(data.target_valid === false) {
             document.getElementById("total").innerText = "-";
@@ -174,7 +274,7 @@ async function startScan() {
             statusEl.className = "metric danger";
 
             let table = document.getElementById("tableBody");
-            table.innerHTML = `<tr><td colspan="5">${data.message || "Situs ini tidak ditemukan atau tidak dapat diakses."}</td></tr>`;
+            table.innerHTML = `<tr><td colspan="6">${escapeHTML(data.message || "Situs ini tidak ditemukan atau tidak dapat diakses.")}</td></tr>`;
             return;
         }
 
@@ -213,22 +313,23 @@ async function startScan() {
 
         if(data.vulnerabilities.length === 0){
             if(scannerErrors.length > 0) {
-                let message = data.message ? `${data.message}<br>` : "";
-                table.innerHTML = `<tr><td colspan="5">${message}${scannerErrors.join("<br>")}</td></tr>`;
+                let message = data.message ? `${escapeHTML(data.message)}<br>` : "";
+                table.innerHTML = `<tr><td colspan="6">${message}${scannerErrors.map(escapeHTML).join("<br>")}</td></tr>`;
                 return;
             }
-            table.innerHTML = `<tr><td colspan="5">No vulnerabilities found</td></tr>`;
+            table.innerHTML = `<tr><td colspan="6">No vulnerabilities found</td></tr>`;
             return;
         }
 
         data.vulnerabilities.forEach(v => {
             table.innerHTML += `
             <tr>
-                <td>${v.type}</td>
-                <td class="${v.level.toLowerCase()}">${v.level}</td>
-                <td>${v.score}</td>
-                <td>${v.owasp}</td>
-                <td>${v.recommendation}</td>
+                <td>${escapeHTML(v.type)}</td>
+                <td class="${escapeHTML(String(v.level).toLowerCase())}">${escapeHTML(v.level)}</td>
+                <td>${escapeHTML(v.score)}</td>
+                <td>${escapeHTML(v.source || "-")}</td>
+                <td>${escapeHTML(v.owasp)}</td>
+                <td>${escapeHTML(v.repair_steps || v.recommendation)}</td>
             </tr>`;
         });
 
@@ -237,6 +338,68 @@ async function startScan() {
         alert("Backend error!");
     }
 }
+
+function downloadReport() {
+    if (!currentReportId) {
+        alert("Report belum tersedia. Jalankan scan terlebih dahulu.");
+        return;
+    }
+
+    window.open(`http://127.0.0.1:8000/scan/report/${currentReportId}`, "_blank");
+}
+
+function renderRepositoryStatus(repositoryStatus) {
+    let container = document.getElementById("repositoryStatus");
+
+    if (!repositoryStatus || Object.keys(repositoryStatus).length === 0) {
+        container.innerHTML = "Status repository belum tersedia.";
+        return;
+    }
+
+    let statusClass = repositoryStatus.is_ojs ? "safe" : "warning";
+    let version = repositoryStatus.version ? repositoryStatus.version : "-";
+    let versionSource = repositoryStatus.version_source ? repositoryStatus.version_source : "-";
+    let versionMessage = repositoryStatus.version_message || "";
+    let indicators = repositoryStatus.indicators && repositoryStatus.indicators.length
+        ? repositoryStatus.indicators.join(", ")
+        : "-";
+    let finalUrl = repositoryStatus.final_url || "-";
+    let message = repositoryStatus.message || "";
+
+    container.innerHTML = `
+        <div><strong>Status:</strong> <span class="${statusClass}">${escapeHTML(repositoryStatus.status || "-")}</span></div>
+        <div><strong>Final URL:</strong> ${escapeHTML(finalUrl)}</div>
+        <div><strong>PKP OJS Version:</strong> ${escapeHTML(version)}</div>
+        <div><strong>Version Source:</strong> ${escapeHTML(versionSource)}</div>
+        <div><strong>Indikator:</strong> ${escapeHTML(indicators)}</div>
+        <div>${escapeHTML(versionMessage)}</div>
+        <div>${escapeHTML(message)}</div>
+    `;
+}
+
+function renderInternalStatus(internalStatus) {
+    let container = document.getElementById("internalStatus");
+
+    if (!internalStatus || Object.keys(internalStatus).length === 0 || !internalStatus.enabled) {
+        container.innerHTML = "Internal SAST tidak dijalankan karena path source PKP OJS tidak diisi.";
+        return;
+    }
+
+    let metadata = internalStatus.metadata || {};
+    let statusClass = internalStatus.ok ? "safe" : "danger";
+    let statusText = internalStatus.ok ? "Internal PKP OJS SAST selesai" : "Internal PKP OJS SAST gagal";
+    let plugins = metadata.plugins && metadata.plugins.length ? metadata.plugins.join(", ") : "-";
+
+    container.innerHTML = `
+        <div><strong>Status:</strong> <span class="${statusClass}">${escapeHTML(statusText)}</span></div>
+        <div><strong>Path:</strong> ${escapeHTML(metadata.path || "-")}</div>
+        <div><strong>PKP OJS Source:</strong> ${escapeHTML(metadata.is_ojs_source ? "Ya" : "Belum terkonfirmasi")}</div>
+        <div><strong>PKP OJS Version:</strong> ${escapeHTML(metadata.ojs_version || "-")}</div>
+        <div><strong>Plugins:</strong> ${escapeHTML(metadata.plugin_count || 0)} (${escapeHTML(plugins)})</div>
+        <div>${escapeHTML(internalStatus.error || "")}</div>
+    `;
+}
+
 </script>
 
 </body>
