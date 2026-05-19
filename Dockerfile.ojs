@@ -1,0 +1,6 @@
+FROM pkpofficial/ojs:3_4_0-8
+
+COPY docker/ojs-pre-start /usr/local/bin/ojs-pre-start
+COPY docker/ojs-start /usr/local/bin/ojs-start
+
+RUN chmod +x /usr/local/bin/ojs-pre-start /usr/local/bin/ojs-start

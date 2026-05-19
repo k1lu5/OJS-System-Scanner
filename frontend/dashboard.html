@@ -104,6 +104,16 @@ table {
 th, td {
     padding: 10px;
     border-bottom: 1px solid #334155;
+    vertical-align: top;
+}
+
+td code {
+    display: block;
+    max-width: 320px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: #fde68a;
+    font-size: 12px;
 }
 
 .loading {
@@ -134,10 +144,7 @@ th, td {
 
 <div class="card">
     <div class="scan-form">
-        <label for="url">External DAST URL</label>
-        <input id="url" placeholder="https://jurnal-ojs.kampus.ac.id">
-
-        <label for="internalPath">Internal SAST Path</label>
+        <label for="internalPath">OJS Source Path</label>
         <input id="internalPath" placeholder="C:\xampp\htdocs\ojs">
 
         <div class="actions">
@@ -145,7 +152,7 @@ th, td {
             <button id="reportButton" onclick="downloadReport()" disabled>Download PDF Report</button>
         </div>
 
-        <div class="helper">Scanner ini khusus PKP OJS. Isi URL untuk DAST, path source PKP OJS untuk SAST, atau keduanya jika Anda punya izin audit.</div>
+        <div class="helper">Scanner ini berjalan sebagai SAST agent untuk PKP OJS. Isi path source OJS, atau kosongkan agar backend memakai OJS_SOURCE_PATH.</div>
     </div>
 </div>
 
@@ -182,6 +189,8 @@ th, td {
                 <th>Type</th>
                 <th>Level</th>
                 <th>Score</th>
+                <th>Location</th>
+                <th>Code</th>
                 <th>Source</th>
                 <th>OWASP</th>
                 <th>Recommendation</th>
@@ -195,11 +204,6 @@ th, td {
 
 <script>
 let currentReportId = null;
-
-function isValidURL(url) {
-    try { new URL(url); return true; }
-    catch { return false; }
-}
 
 function escapeHTML(value) {
     return String(value ?? "")
@@ -220,26 +224,15 @@ function resetScanView() {
     statusEl.innerText = "Scanning...";
     statusEl.className = "metric loading";
 
-    document.getElementById("repositoryStatus").innerText = "Memeriksa repository PKP OJS...";
-    document.getElementById("internalStatus").innerText = "Menyiapkan internal PKP OJS SAST...";
+    document.getElementById("repositoryStatus").innerText = "Memeriksa source PKP OJS...";
+    document.getElementById("internalStatus").innerText = "Menyiapkan PKP OJS SAST agent...";
 
     let table = document.getElementById("tableBody");
-    table.innerHTML = `<tr><td colspan="6" class="loading">Menjalankan scan baru...</td></tr>`;
+    table.innerHTML = `<tr><td colspan="8" class="loading">Menjalankan scan baru...</td></tr>`;
 }
 
 async function startScan() {
-    let url = document.getElementById("url").value;
     let internalPath = document.getElementById("internalPath").value;
-
-    if (!url && !internalPath) {
-        alert("Isi URL PKP OJS external atau path source PKP OJS internal terlebih dahulu!");
-        return;
-    }
-
-    if (url && !isValidURL(url)) {
-        alert("URL tidak valid!");
-        return;
-    }
 
     resetScanView();
 
@@ -249,13 +242,13 @@ async function startScan() {
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({ url, internal_path: internalPath })
+            body: JSON.stringify({ internal_path: internalPath })
         });
 
         let data = await res.json();
         let scannerStatus = data.scanner_status || {};
         let repositoryStatus = data.repository_status || scannerStatus.repository || {};
-        let internalStatus = data.internal_scan || scannerStatus.internal_sast || {};
+        let internalStatus = data.internal_scan || scannerStatus.agent || {};
         currentReportId = data.history_id || null;
         document.getElementById("reportButton").disabled = !currentReportId;
         let scannerErrors = Object.values(scannerStatus)
@@ -270,11 +263,11 @@ async function startScan() {
             document.getElementById("score").innerText = "-";
 
             let statusEl = document.getElementById("status");
-            statusEl.innerText = "Invalid Site";
+            statusEl.innerText = "Invalid Source";
             statusEl.className = "metric danger";
 
             let table = document.getElementById("tableBody");
-            table.innerHTML = `<tr><td colspan="6">${escapeHTML(data.message || "Situs ini tidak ditemukan atau tidak dapat diakses.")}</td></tr>`;
+            table.innerHTML = `<tr><td colspan="8">${escapeHTML(data.message || "Path source PKP OJS tidak valid.")}</td></tr>`;
             return;
         }
 
@@ -314,19 +307,22 @@ async function startScan() {
         if(data.vulnerabilities.length === 0){
             if(scannerErrors.length > 0) {
                 let message = data.message ? `${escapeHTML(data.message)}<br>` : "";
-                table.innerHTML = `<tr><td colspan="6">${message}${scannerErrors.map(escapeHTML).join("<br>")}</td></tr>`;
+                table.innerHTML = `<tr><td colspan="8">${message}${scannerErrors.map(escapeHTML).join("<br>")}</td></tr>`;
                 return;
             }
-            table.innerHTML = `<tr><td colspan="6">No vulnerabilities found</td></tr>`;
+            table.innerHTML = `<tr><td colspan="8">No vulnerabilities found</td></tr>`;
             return;
         }
 
         data.vulnerabilities.forEach(v => {
+            let codeSnippet = v.code_snippet || v.vulnerable_code || "-";
             table.innerHTML += `
             <tr>
                 <td>${escapeHTML(v.type)}</td>
                 <td class="${escapeHTML(String(v.level).toLowerCase())}">${escapeHTML(v.level)}</td>
                 <td>${escapeHTML(v.score)}</td>
+                <td>${escapeHTML(v.location || v.file_path || "-")}</td>
+                <td><code>${escapeHTML(codeSnippet)}</code></td>
                 <td>${escapeHTML(v.source || "-")}</td>
                 <td>${escapeHTML(v.owasp)}</td>
                 <td>${escapeHTML(v.repair_steps || v.recommendation)}</td>
@@ -363,12 +359,12 @@ function renderRepositoryStatus(repositoryStatus) {
     let indicators = repositoryStatus.indicators && repositoryStatus.indicators.length
         ? repositoryStatus.indicators.join(", ")
         : "-";
-    let finalUrl = repositoryStatus.final_url || "-";
+    let sourcePath = repositoryStatus.path || "-";
     let message = repositoryStatus.message || "";
 
     container.innerHTML = `
         <div><strong>Status:</strong> <span class="${statusClass}">${escapeHTML(repositoryStatus.status || "-")}</span></div>
-        <div><strong>Final URL:</strong> ${escapeHTML(finalUrl)}</div>
+        <div><strong>Source Path:</strong> ${escapeHTML(sourcePath)}</div>
         <div><strong>PKP OJS Version:</strong> ${escapeHTML(version)}</div>
         <div><strong>Version Source:</strong> ${escapeHTML(versionSource)}</div>
         <div><strong>Indikator:</strong> ${escapeHTML(indicators)}</div>

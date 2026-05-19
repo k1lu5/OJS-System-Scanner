@@ -112,6 +112,10 @@ def _build_prompt(target, repository_status, vulnerabilities):
             "score": item.get("score", ""),
             "owasp": item.get("owasp", ""),
             "source": item.get("source", ""),
+            "location": item.get("location", ""),
+            "file_path": item.get("file_path", ""),
+            "line_number": item.get("line_number", ""),
+            "code_snippet": item.get("code_snippet", ""),
             "description": item.get("description", ""),
             "recommendation": item.get("recommendation", ""),
         })

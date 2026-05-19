@@ -1,11 +1,9 @@
 <!DOCTYPE html>
 <html>
 <body>
-<h2>Scan OJS</h2>
-<input id="url" placeholder="target url">
-<input id="username" placeholder="OJS username (optional)">
-<input id="password" type="password" placeholder="OJS password (optional)">
-<button onclick="scan()">Scan</button>
+<h2>OJS SAST Agent</h2>
+<input id="internal_path" placeholder="OJS source path, contoh: ojs/ojs-main">
+<button onclick="scan()">Run SAST Scan</button>
 <button onclick="history()">View History</button>
 <button onclick="logout()">Logout</button>
 
@@ -19,9 +17,7 @@ function scan(){
             "Content-Type": "application/json"
         },
         body: JSON.stringify({
-            url: url.value,
-            username: username.value,
-            password: password.value
+            internal_path: internal_path.value
         })
     })
     .then(r => r.json())

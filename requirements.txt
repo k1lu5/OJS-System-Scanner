@@ -4,3 +4,4 @@ requests
 sqlalchemy
 pymysql
 reportlab
+semgrep

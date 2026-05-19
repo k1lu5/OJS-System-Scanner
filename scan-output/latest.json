@@ -1,0 +1,545 @@
+{
+  "ok": true,
+  "enabled": true,
+  "error": "",
+  "findings": [
+    {
+      "type": "Sensitive or Backup File Present in OJS Directory",
+      "level": "Medium",
+      "score": 8,
+      "owasp": "A01:2021 - Broken Access Control",
+      "recommendation": "Pindahkan backup, dump database, dan file env keluar dari web root serta lindungi dengan access control.",
+      "source": "OJS SAST Agent",
+      "description": "File sensitif/backup ditemukan pada folder OJS: cypress\\fixtures\\dummy.zip.",
+      "location": "cypress\\fixtures\\dummy.zip"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "classes\\controllers\\grid\\issues\\IssueGridHandler.php:253"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "classes\\file\\IssueFileManager.php:49"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "classes\\payment\\ojs\\OJSPaymentManager.php:115"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "classes\\plugins\\DOIPubIdExportPlugin.php:103"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "classes\\plugins\\PubIdPlugin.php:220"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "classes\\plugins\\PubObjectCache.php:71"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "classes\\submission\\Submission.php:105"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "controllers\\grid\\articleGalleys\\ArticleGalleyGridCellProvider.php:61"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "controllers\\grid\\issueGalleys\\IssueGalleyGridCellProvider.php:40"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "controllers\\grid\\issueGalleys\\IssueGalleyGridRow.php:58"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "controllers\\grid\\issues\\IssueGridCellProvider.php:55"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "controllers\\grid\\issues\\IssueGridRow.php:46"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "controllers\\grid\\pubIds\\PubIdExportIssuesListGridCellProvider.php:63"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "controllers\\grid\\pubIds\\PubIdExportIssuesListGridHandler.php:88"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "controllers\\grid\\pubIds\\PubIdExportRepresentationsListGridCellProvider.php:66"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "controllers\\grid\\pubIds\\PubIdExportRepresentationsListGridHandler.php:89"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "controllers\\grid\\pubIds\\PubIdExportSubmissionsListGridCellProvider.php:31"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "controllers\\grid\\subscriptions\\PaymentsGridCellProvider.php:70"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "controllers\\grid\\subscriptions\\SubscriptionsGridCellProvider.php:55"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "controllers\\grid\\subscriptions\\SubscriptionsGridRow.php:42"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "controllers\\grid\\subscriptions\\SubscriptionTypesGridCellProvider.php:51"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "controllers\\grid\\subscriptions\\SubscriptionTypesGridRow.php:41"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "controllers\\grid\\toc\\TocGridCellProvider.php:41"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'system' ditemukan pada kode OJS/plugin.",
+      "location": "cypress\\tests\\data\\60-content\\RrossiSubmission.cy.js:17"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'exec' ditemukan pada kode OJS/plugin.",
+      "location": "cypress\\tests\\integration\\Statistics.cy.js:14"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'eval' ditemukan pada kode OJS/plugin.",
+      "location": "js\\pkp.min.js:26"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "plugins\\generic\\datacite\\DataciteExportPlugin.php:227"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "plugins\\generic\\datacite\\filter\\DataciteXmlFilter.php:168"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "plugins\\generic\\usageEvent\\UsageEventPlugin.php:163"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "plugins\\importexport\\native\\filter\\NativeFilterHelper.php:44"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "plugins\\importexport\\native\\filter\\NativeXmlArticleGalleyFilter.php:61"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "plugins\\importexport\\native\\filter\\NativeXmlIssueFilter.php:199"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "plugins\\importexport\\native\\filter\\NativeXmlIssueGalleyFilter.php:82"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "plugins\\importexport\\native\\filter\\PublicationNativeXmlFilter.php:58"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "plugins\\importexport\\pubmed\\PubMedExportPlugin.php:182"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "plugins\\metadata\\dc11\\filter\\Dc11SchemaArticleAdapter.php:53"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'exec' ditemukan pada kode OJS/plugin.",
+      "location": "plugins\\pubIds\\urn\\js\\URNSettingsFormHandler.js:61"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'assert' ditemukan pada kode OJS/plugin.",
+      "location": "plugins\\reports\\counter\\classes\\CounterReport.php:124"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'unserialize' ditemukan pada kode OJS/plugin.",
+      "location": "tests\\jobs\\doi\\DepositIssueTest.php:42"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'unserialize' ditemukan pada kode OJS/plugin.",
+      "location": "tests\\jobs\\notifications\\IssuePublishedNotifyUsersTest.php:53"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'unserialize' ditemukan pada kode OJS/plugin.",
+      "location": "tests\\jobs\\notifications\\OpenAccessMailUsersTest.php:53"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'unserialize' ditemukan pada kode OJS/plugin.",
+      "location": "tests\\jobs\\statistics\\CompileCounterSubmissionDailyMetricsTest.php:40"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'unserialize' ditemukan pada kode OJS/plugin.",
+      "location": "tests\\jobs\\statistics\\CompileCounterSubmissionInstitutionDailyMetricsTest.php:40"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'unserialize' ditemukan pada kode OJS/plugin.",
+      "location": "tests\\jobs\\statistics\\CompileIssueMetricsTest.php:40"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'unserialize' ditemukan pada kode OJS/plugin.",
+      "location": "tests\\jobs\\statistics\\CompileSubmissionGeoDailyMetricsTest.php:40"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'unserialize' ditemukan pada kode OJS/plugin.",
+      "location": "tests\\jobs\\statistics\\CompileUniqueInvestigationsTest.php:40"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'unserialize' ditemukan pada kode OJS/plugin.",
+      "location": "tests\\jobs\\statistics\\CompileUniqueRequestsTest.php:40"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'unserialize' ditemukan pada kode OJS/plugin.",
+      "location": "tests\\jobs\\statistics\\DeleteUsageStatsTemporaryRecordsTest.php:40"
+    },
+    {
+      "type": "Risky PHP Function Usage",
+      "level": "High",
+      "score": 18,
+      "owasp": "A03:2021 - Injection",
+      "recommendation": "Review penggunaan fungsi ini. Hindari eksekusi command/code dinamis, validasi input, dan gunakan API aman.",
+      "source": "OJS SAST Agent",
+      "description": "Fungsi PHP berisiko 'unserialize' ditemukan pada kode OJS/plugin.",
+      "location": "tests\\jobs\\statistics\\ProcessUsageStatsLogFileTest.php:49"
+    }
+  ],
+  "metadata": {
+    "path": "C:\\Users\\ASUS\\OneDrive\\Dokumen\\Semester 6\\Capstone\\ojs\\ojs-main",
+    "is_ojs_source": true,
+    "ojs_version": "3.6.0.0",
+    "version_source": "dbscripts\\xml\\version.xml",
+    "plugin_count": 10,
+    "plugins": [
+      "blocks",
+      "gateways",
+      "generic",
+      "importexport",
+      "metadata",
+      "oaiMetadataFormats",
+      "paymethod",
+      "pubIds",
+      "reports",
+      "themes"
+    ],
+    "scanner_mode": "agent_sast"
+  },
+  "repository_status": {
+    "ok": true,
+    "is_ojs": true,
+    "status": "PKP OJS Source Detected",
+    "message": "Path terlihat sebagai source/root instalasi PKP OJS.",
+    "version": "3.6.0.0",
+    "version_source": "dbscripts\\xml\\version.xml",
+    "version_message": "Versi OJS dibaca dari file source.",
+    "indicators": [
+      "config.TEMPLATE.inc.php",
+      "lib/pkp",
+      "index.php",
+      "classes/plugins",
+      "version.xml"
+    ],
+    "path": "C:\\Users\\ASUS\\OneDrive\\Dokumen\\Semester 6\\Capstone\\ojs\\ojs-main"
+  },
+  "scanned_at": "2026-05-12T07:17:16.611505"
+}
