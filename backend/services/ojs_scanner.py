@@ -60,8 +60,11 @@ class OjsSastContext:
 class OjsScannerAgentConfig:
     source_path: str = os.environ.get("OJS_SOURCE_PATH", "/var/www/html")
     output_path: str = os.environ.get("SCANNER_OUTPUT_PATH", "/scan-output/latest.json")
+    trigger_path: str = os.environ.get("SCANNER_TRIGGER_PATH", "")
     interval_seconds: int = int(os.environ.get("SCANNER_INTERVAL_SECONDS", "300"))
     once: bool = os.environ.get("SCANNER_ONESHOT", "false").lower() in {"1", "true", "yes", "on"}
+    watch_changes: bool = os.environ.get("SCANNER_WATCH_CHANGES", "true").lower() in {"1", "true", "yes", "on"}
+    watch_interval_seconds: int = int(os.environ.get("SCANNER_WATCH_INTERVAL_SECONDS", "5"))
 
 
 SastPlugin = Callable[[OjsSastContext], list[dict]]
@@ -170,6 +173,44 @@ def _iter_scannable_files(root):
             if count > 5000:
                 return
             yield path
+
+
+def _source_signature(root):
+    root = Path(root).expanduser()
+    if not root.exists() or not root.is_dir():
+        return None
+
+    latest_mtime = root.stat().st_mtime_ns
+    file_count = 0
+    total_size = 0
+
+    for path in _iter_scannable_files(root):
+        try:
+            stat = path.stat()
+        except OSError:
+            continue
+
+        file_count += 1
+        total_size += stat.st_size
+        latest_mtime = max(latest_mtime, stat.st_mtime_ns)
+
+    return file_count, total_size, latest_mtime
+
+
+def _trigger_signature(trigger_path):
+    if not trigger_path:
+        return None
+
+    path = Path(trigger_path).expanduser()
+    if not path.exists() or not path.is_file():
+        return None
+
+    try:
+        stat = path.stat()
+    except OSError:
+        return None
+
+    return stat.st_size, stat.st_mtime_ns
 
 
 def _extract_ojs_version(root):
@@ -620,8 +661,27 @@ class OjsScannerAgent:
         output_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 
     def run_forever(self):
+        last_signature = None
+        last_trigger_signature = None
+        last_scan_at = 0
+
         while True:
-            self.scan_once()
+            now = time.monotonic()
+            signature = _source_signature(self.config.source_path)
+            trigger_signature = _trigger_signature(self.config.trigger_path)
+            interval_due = now - last_scan_at >= max(10, self.config.interval_seconds)
+            source_changed = signature is not None and signature != last_signature
+            trigger_changed = trigger_signature is not None and trigger_signature != last_trigger_signature
+
+            if signature is None or not self.config.watch_changes or source_changed or trigger_changed or interval_due:
+                self.scan_once()
+                last_scan_at = now
+                last_signature = signature
+                last_trigger_signature = trigger_signature
+
             if self.config.once:
                 break
-            time.sleep(max(10, self.config.interval_seconds))
+            if self.config.watch_changes:
+                time.sleep(max(1, self.config.watch_interval_seconds))
+            else:
+                time.sleep(max(10, self.config.interval_seconds))

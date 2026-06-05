@@ -10,6 +10,10 @@ sed -i -e "s/^#ServerName.*/ServerName ${SERVERNAME}/" /etc/apache2/httpd.conf
 sed -i -e "s/restful_urls = Off/restful_urls = On/g" "$OJS_CONF"
 sed -i -e "s/enable_cdn = On/enable_cdn = Off/g" "$OJS_CONF"
 
+mkdir -p /var/www/html/cache/opcache /scan-trigger
+chown -R apache:apache /var/www/html/cache /scan-trigger
+chmod -R u+rwX,g+rwX /var/www/html/cache /scan-trigger
+
 if [ ! -f "$KEY_PATH" ] || [ ! -f "$PEM_PATH" ] ||
     ! openssl x509 -in "$PEM_PATH" -noout -subject | grep -q "$SERVERNAME"; then
     echo "[OJS Pre-Start] Generating certs ..."

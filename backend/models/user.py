@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String
+from sqlalchemy import Column, Integer, String, Boolean
 from backend.database import Base
 
 class User(Base):
@@ -8,3 +8,5 @@ class User(Base):
     username = Column(String(50), unique=True)
     password = Column(String(128))
     token = Column(String(255), nullable=True)
+    email = Column(String(255), nullable=True)
+    receive_reports = Column(Boolean, default=False)

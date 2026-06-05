@@ -13,6 +13,11 @@ services:
       OJS_DB_USER: ojs
       OJS_DB_PASSWORD: ojs
       OJS_DB_NAME: ojs
+      OJS_SCANNER_TRIGGER_FILE: /scan-trigger/ojs-page-trigger.json
+      OJS_SCANNER_TRIGGER_THROTTLE_SECONDS: 60
+    volumes:
+      - scanner-trigger:/scan-trigger
+      - ./ojs/ojs-main/plugins/generic/scannerTrigger:/var/www/html/plugins/generic/scannerTrigger:ro
     depends_on:
       - ojs-db
 
@@ -53,10 +58,14 @@ services:
     volumes:
       - ./ojs/ojs-main:/ojs:ro
       - scanner-output:/scan-output
+      - scanner-trigger:/scan-trigger:ro
     environment:
       OJS_SOURCE_PATH: /ojs
       SCANNER_OUTPUT_PATH: /scan-output/latest.json
+      SCANNER_TRIGGER_PATH: /scan-trigger/ojs-page-trigger.json
       SCANNER_INTERVAL_SECONDS: 300
+      SCANNER_WATCH_CHANGES: "true"
+      SCANNER_WATCH_INTERVAL_SECONDS: 5
       SEMGREP_ENABLED: "true"
       SEMGREP_TIMEOUT_SECONDS: 90
       SEMGREP_MAX_TARGETS: 30
@@ -66,3 +75,4 @@ services:
 volumes:
   ojs-db-data:
   scanner-output:
+  scanner-trigger:

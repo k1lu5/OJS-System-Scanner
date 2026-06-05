@@ -6,6 +6,7 @@ Project ini sekarang difokuskan sebagai scanner SAST untuk PKP OJS. Scanner berj
 
 - `ojs`: container aplikasi PKP OJS.
 - `scanner-agent`: agent SAST berkala yang membaca `/ojs` dan menulis hasil ke `/scan-output/latest.json`.
+- `scannerTrigger`: plugin generic OJS yang menulis trigger kecil saat halaman OJS dirender. Agent membaca trigger ini dan menjalankan scan di sidecar.
 - `scanner-api`: API FastAPI untuk menjalankan scan manual, melihat history, dan membuat report PDF.
 - `ojs-db`: database untuk OJS.
 
@@ -64,3 +65,14 @@ Environment variable:
 - `SCANNER_OUTPUT_PATH`: file output JSON agent. Default `/scan-output/latest.json`.
 - `SCANNER_INTERVAL_SECONDS`: interval scan berkala. Default `300`.
 - `SCANNER_ONESHOT`: `true` untuk scan sekali lalu exit.
+- `SCANNER_WATCH_CHANGES`: `true` untuk scan otomatis saat path OJS sudah ter-mount atau file source berubah. Default `true`.
+- `SCANNER_WATCH_INTERVAL_SECONDS`: interval pengecekan perubahan source saat watcher aktif. Default `5`.
+- `SCANNER_TRIGGER_PATH`: path file trigger dari plugin OJS, contoh `/scan-trigger/ojs-page-trigger.json`.
+- `OJS_SCANNER_TRIGGER_FILE`: path file trigger yang ditulis plugin OJS.
+- `OJS_SCANNER_TRIGGER_THROTTLE_SECONDS`: jeda minimum antar trigger page-render. Default pada compose `60` agar scan tidak berjalan terlalu sering saat user berpindah halaman.
+
+## Plugin OJS Page Trigger
+
+Plugin `scannerTrigger` dicopy ke image OJS pada build dan tersedia di menu plugin OJS sebagai **OJS Scanner Trigger**.
+
+Aktifkan plugin dari dashboard OJS. Setelah aktif, setiap render halaman OJS akan memperbarui file trigger bersama. `scanner-agent` mendeteksi perubahan file ini dan menjalankan scan otomatis. Nilai throttle bisa diatur ke `0` jika benar-benar ingin trigger setiap pindah halaman, tetapi ini bisa berat karena scan SAST membaca banyak file.

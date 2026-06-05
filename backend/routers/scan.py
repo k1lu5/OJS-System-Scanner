@@ -13,9 +13,19 @@ from backend.models.scan import Scan
 from backend.services.llm_reasoning_service import enrich_vulnerabilities_with_reasoning
 from backend.services.ojs_scanner import run_ojs_sast_scan
 from backend.services.pdf_report_service import generate_scan_pdf
+from backend.services.email_service import send_report_email
+from backend.models.user import User
+from pathlib import Path
+from backend.services.html_report_service import generate_html_report
+from backend.services.scheduler_service import get_scheduler_status
+
+
 
 router = APIRouter()
 
+@router.get("/scheduler/status")
+def scheduler_status():
+    return get_scheduler_status()
 
 class ScanRequest(BaseModel):
     internal_path: Optional[str] = None
@@ -83,6 +93,90 @@ def scan_target(
     db.add(scan_record)
     db.commit()
     db.refresh(scan_record)
+    
+    # Generate HTML report
+    html_report_path = None
+    pdf_report_path = None
+
+    # Generate HTML report
+    try:
+        html_report_path = generate_html_report(
+        scan_record,
+        vulnerabilities
+)
+
+        scan_record.html_report_path = html_report_path
+
+        reports_dir = Path("reports")
+        reports_dir.mkdir(exist_ok=True)
+
+        pdf_report_path = (
+            reports_dir
+            / f"scan_report_{scan_record.id}.pdf"
+)
+        pdf_buffer = generate_scan_pdf(
+            scan_record,
+            vulnerabilities
+)
+        with open(pdf_report_path, "wb") as f:
+            f.write(pdf_buffer.getvalue())
+            db.commit()
+
+    except Exception as e:
+        print(f"Error generating HTML report: {e}")
+
+    # Send email notifications
+    try:
+        users = db.query(User).filter(
+            User.receive_reports == True,
+            User.email.isnot(None)
+        ).all()
+
+        critical_count = sum(
+            1 for v in vulnerabilities
+            if str(v.get("severity", "")).lower() == "critical"
+        )
+
+        high_count = sum(
+            1 for v in vulnerabilities
+            if str(v.get("severity", "")).lower() == "high"
+        )
+
+        medium_count = sum(
+            1 for v in vulnerabilities
+            if str(v.get("severity", "")).lower() == "medium"
+        )
+
+        low_count = sum(
+            1 for v in vulnerabilities
+            if str(v.get("severity", "")).lower() == "low"
+        )
+
+        if html_report_path:
+            for user in users:
+                success = send_report_email(
+                    recipient_email=user.email,
+                    scan_id=scan_record.id,
+                    target=scan_record.target,
+                    html_report_path=html_report_path,
+                    pdf_report_path=str(pdf_report_path)
+                    if pdf_report_path
+                    else None,
+                    vulnerability_count=len(vulnerabilities),
+                    critical_count=critical_count,
+                    high_count=high_count,
+                    medium_count=medium_count,
+                    low_count=low_count,
+                )
+
+                if success:
+                    print(f"Email report sent to {user.email}")
+                else:
+                    print(f"Failed sending email to {user.email}")
+
+    except Exception as e:
+        print(f"Email notification error: {e}")
+    
 
     return {
         "target": target_label,
@@ -110,6 +204,7 @@ def scan_target(
         },
         "llm_reasoning": llm_status,
         "history_id": scan_record.id,
+        "html_report_url": f"/reports/{scan_record.id}/html",
         "scanned_at": scan_record.timestamp,
     }
 

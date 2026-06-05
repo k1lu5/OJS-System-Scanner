@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Text
+from sqlalchemy import Column, Integer, String, Text, Boolean
 from backend.database import Base
 
 class Scan(Base):
@@ -9,3 +9,5 @@ class Scan(Base):
     vulnerabilities = Column(Text)
     source = Column(String(100))
     timestamp = Column(String(100))
+    is_scheduled = Column(Boolean, default=False)
+    html_report_path = Column(String(255), nullable=True)
