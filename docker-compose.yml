@@ -42,6 +42,8 @@ services:
     volumes:
       - ./ojs/ojs-main:/ojs:ro
       - ./ojs_scanner.db:/app/ojs_scanner.db
+    env_file:
+      - .env
     environment:
       OJS_SOURCE_PATH: /ojs
       SEMGREP_ENABLED: "true"

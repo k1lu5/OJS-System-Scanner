@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from backend.database import get_db
 from backend.models.scan import Scan
 from backend.services.llm_reasoning_service import enrich_vulnerabilities_with_reasoning
-from backend.services.ojs_scanner import run_ojs_sast_scan
+from backend.services.ojs_scanner import run_ojs_sast_scan, get_target_metadata
 from backend.services.pdf_report_service import generate_scan_pdf
 from backend.services.email_service import send_report_email
 from backend.models.user import User
@@ -26,6 +26,14 @@ router = APIRouter()
 @router.get("/scheduler/status")
 def scheduler_status():
     return get_scheduler_status()
+
+@router.get("/target-info")
+def get_scan_target_info(source_path: Optional[str] = None):
+    path = source_path or _default_source_path()
+    try:
+        return get_target_metadata(path)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 class ScanRequest(BaseModel):
     internal_path: Optional[str] = None

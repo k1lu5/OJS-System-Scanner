@@ -685,3 +685,22 @@ class OjsScannerAgent:
                 time.sleep(max(1, self.config.watch_interval_seconds))
             else:
                 time.sleep(max(10, self.config.interval_seconds))
+
+
+def get_target_metadata(source_path: str):
+    from pathlib import Path
+    repo_status = detect_ojs_source(source_path)
+    file_count = 0
+    root = Path(source_path).expanduser()
+    if root.exists() and root.is_dir():
+        root = root.resolve()
+        for path in _iter_scannable_files(root):
+            file_count += 1
+            
+    return {
+        "is_ojs": repo_status.get("is_ojs", False),
+        "version": repo_status.get("version") or "Tidak terdeteksi",
+        "file_count": file_count,
+        "path": str(root),
+    }
+

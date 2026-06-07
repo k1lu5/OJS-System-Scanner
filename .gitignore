@@ -1,0 +1,17 @@
+# Local environment secrets
+.env
+
+# SQLite local database
+ojs_scanner.db
+
+# Generated scan reports
+reports/
+
+# Python cache files
+**/__pycache__/
+*.pyc
+
+# Local node_modules and builds
+node_modules/
+dist/
+.DS_Store
